@@ -3,10 +3,8 @@ package templates
 import (
 	"encoding/json"
 	"fmt"
-	"html"
 	"html/template"
 	"os"
-	"strings"
 )
 
 const manifestPath = "./static/dist/.vite/manifest.json"
@@ -19,13 +17,19 @@ type manifestEntry struct {
 	Imports []string `json:"imports"`
 }
 
-// assetTags builds the tags for a Vite entry ("src/<name>.ts"): stylesheets from the
-// entry and every chunk it imports, modulepreload for those chunks, then the entry script.
-// Values come from our own build manifest and are escaped anyway.
-func assetTags(manifest map[string]manifestEntry, name string) (template.HTML, error) {
+// assetSet is what the "asset-tags" partial renders: html/template escapes every URL.
+type assetSet struct {
+	CSS     []string
+	Preload []string
+	Script  string
+}
+
+// assetTags resolves a Vite entry ("src/<name>.ts"): stylesheets from the entry and
+// every chunk it imports, modulepreload for those chunks, then the entry script.
+func assetTags(manifest map[string]manifestEntry, name string) (assetSet, error) {
 	e, ok := manifest["src/"+name+".ts"]
 	if !ok {
-		return "", fmt.Errorf("asset %q not in manifest", name)
+		return assetSet{}, fmt.Errorf("asset %q not in manifest", name)
 	}
 
 	var css, chunks []string
@@ -46,15 +50,14 @@ func assetTags(manifest map[string]manifestEntry, name string) (template.HTML, e
 	}
 	walk(e)
 
-	var b strings.Builder
+	set := assetSet{Script: assetBase + e.File}
 	for _, c := range css {
-		fmt.Fprintf(&b, `<link rel="stylesheet" href="%s">`+"\n", html.EscapeString(assetBase+c))
+		set.CSS = append(set.CSS, assetBase+c)
 	}
 	for _, c := range chunks {
-		fmt.Fprintf(&b, `<link rel="modulepreload" href="%s">`+"\n", html.EscapeString(assetBase+c))
+		set.Preload = append(set.Preload, assetBase+c)
 	}
-	fmt.Fprintf(&b, `<script type="module" src="%s"></script>`, html.EscapeString(assetBase+e.File))
-	return template.HTML(b.String()), nil
+	return set, nil
 }
 
 func loadManifest() (map[string]manifestEntry, error) {
@@ -79,12 +82,12 @@ func funcs(development bool) (template.FuncMap, error) {
 	}
 
 	return template.FuncMap{
-		"asset": func(name string) (template.HTML, error) {
+		"asset": func(name string) (assetSet, error) {
 			m := prod
 			if development {
 				var err error
 				if m, err = loadManifest(); err != nil {
-					return "", err
+					return assetSet{}, err
 				}
 			}
 			return assetTags(m, name)

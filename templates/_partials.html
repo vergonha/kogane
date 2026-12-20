@@ -33,3 +33,7 @@
 ⣠⣄⠈⠀⣰⡦⠙⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣟⡛⠛⠛⠁
 ⣉⠛⠛⠛⣁⡔⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠥⠀⠀
 ⣭⣏⣭⣭⣥⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⢠{{end}}
+
+{{define "asset-tags"}}{{range .CSS}}<link rel="stylesheet" href="{{.}}">
+{{end}}{{range .Preload}}<link rel="modulepreload" href="{{.}}">
+{{end}}<script type="module" src="{{.Script}}"></script>{{end}}
