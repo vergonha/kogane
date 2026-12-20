@@ -1,89 +1,65 @@
-{{define "register.html"}}
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>ap0calypse ⋆.˚ ☾⭒.˚ reader</title>
-
-    <link rel="apple-touch-icon" sizes="180x180" href="/ap0/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/ap0/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/ap0/favicon-16x16.png">
-    <link rel="manifest" href="/ap0/site.webmanifest">
-
-    <meta name="description" content="are you going to see the rose in the vase or the dust on the table?">
-
-    <script src="https://cdn.tailwindcss.com"></script>
+  {{template "head-icons"}}
+  <title>ap0calypse ⋆.˚ ☾⭒.˚ setup</title>
+  {{asset "auth"}}
 </head>
 
-<body
-    class="bg-[#181818] text-[#8e8e8e] font-mono min-h-screen flex flex-col justify-between p-8 selection:bg-neutral-700 selection:text-white">
+<body class="min-h-screen relative overflow-x-hidden selection:bg-neutral-700 selection:text-white" data-page="auth">
+  <canvas id="field" class="fixed inset-0 z-0 pointer-events-none" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
 
-    <main class="flex flex-col items-center justify-center flex-grow gap-8">
+  <main class="relative z-10 min-h-screen flex flex-col items-center justify-center gap-5 px-5 py-10">
 
-        <div
-            style="-webkit-mask-image: -webkit-gradient(linear, left top, left bottom, from(rgba(0,0,0,1)), to(rgba(0,0,0,0)))">
+    <div class="w-full max-w-md flex justify-center"
+      style="-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)">
+      <canvas id="hero" hidden aria-hidden="true" class="touch-none"></canvas>
+      <pre id="ascii-src" aria-hidden="true"
+        class="select-none text-neutral-400 overflow-hidden max-w-full leading-none text-[10px]">{{template "ascii-art"}}</pre>
+    </div>
 
-            <div class="w-full max-w-lg flex justify-center overflow-x-auto">
-                <pre style="letter-spacing: 0px; white-space: pre; font-size: clamp(15px, 1.1vw, 12px); display: inline-block; min-width: max-content;"
-                    class="select-none text-neutral-100">
-⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
-⠀⠀⠀⠀⠀⠀⣄⠀⠀⠀⣦⣤⣾⣿⠿⠛⣋⣥⣤⣀⠀⠀⠀⠀
-⠀⠀⠀⠀⡤⡀⢈⢻⣬⣿⠟⢁⣤⣶⣿⣿⡿⠿⠿⠛⠛⢀⣄⠀
-⠀⠀⢢⣘⣿⣿⣶⣿⣯⣤⣾⣿⣿⣿⠟⠁⠄⠀⣾⡇⣼⢻⣿⣾
-⣰⠞⠛⢉⣩⣿⣿⣿⣿⣿⣿⣿⣿⠋⣼⣧⣤⣴⠟⣠⣿⢰⣿⣿
-⣶⡾⠿⠿⠿⢿⣿⣿⣿⣿⣿⣿⣿⣈⣩⣤⡶⠟⢛⣩⣴⣿⣿⡟
-⣠⣄⠈⠀⣰⡦⠙⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣟⡛⠛⠛⠁
-⣉⠛⠛⠛⣁⡔⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⠥⠀⠀
-⣭⣏⣭⣭⣥⣾⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⣿⡿⢠
-        </pre>
-            </div>
+    <section class="auth-card w-full max-w-sm rounded-lg border border-neutral-800 bg-neutral-900/50 backdrop-blur-md p-6 shadow-2xl shadow-black/40">
+      <header class="mb-5 text-center">
+        <h1 id="brand" class="text-neutral-100 font-bold text-lg tracking-wide">first run</h1>
+        <p class="mt-1 text-[11px] text-neutral-600 leading-relaxed">create the admin account.<br>there is only ever one.</p>
+      </header>
+
+      <form id="auth-form" class="flex flex-col gap-4" action="/login" method="POST">
+        <div class="flex flex-col gap-1.5">
+          <label for="username" class="label">user ›</label>
+          <input id="username" name="username" type="text" placeholder="john doe" autocomplete="username" required
+            class="field" />
         </div>
 
-        <form class="w-full max-w-sm flex flex-col gap-4 text-sm" action="/login" method="POST">
+        <div class="flex flex-col gap-1.5">
+          <label for="password" class="label">passwd ›</label>
+          <input id="password" name="password" type="password" placeholder="*******" autocomplete="new-password"
+            required class="field" />
+          <div class="flex items-center gap-2 mt-0.5">
+            <div class="progress-line flex-1"><i id="strength-bar"></i></div>
+            <span id="strength-text" class="text-[10px] text-neutral-600 w-14 text-right"></span>
+          </div>
+        </div>
 
-            <div class="flex items-center justify-between gap-4">
-                <label for="username" class="w-24 text-right text-neutral-400">
-                    user
-                </label>
+        <div class="flex flex-col gap-1.5">
+          <label for="password_confirm" class="label">confirm ›</label>
+          <input id="password_confirm" name="password_confirm" type="password" placeholder="*******"
+            autocomplete="new-password" required class="field" />
+          <span id="match-text" class="text-[10px] text-neutral-600 h-3"></span>
+        </div>
 
-                <input id="username" name="username" type="text" placeholder="john doe" autocomplete="username" required
-                    class="flex-1 bg-neutral-800/50 border border-neutral-800 rounded px-3 py-1.5 text-neutral-300 placeholder-neutral-600 focus:outline-none focus:border-neutral-600 transition" />
-            </div>
+        <button id="submit" type="submit" class="btn btn-primary w-full py-2.5">
+          <span id="submit-label">create admin ⏎</span>
+        </button>
+      </form>
+    </section>
+  </main>
 
-            <div class="flex items-center justify-between gap-4">
-                <label for="password" class="w-24 text-right text-neutral-400">
-                    passwd
-                </label>
-
-                <input id="password" name="password" type="password" placeholder="*******" autocomplete="new-password"
-                    required
-                    class="flex-1 bg-neutral-800/50 border border-neutral-800 rounded px-3 py-1.5 text-neutral-300 placeholder-neutral-600 focus:outline-none focus:border-neutral-600 transition" />
-            </div>
-
-            <div class="flex items-center justify-between gap-4">
-                <label for="password_confirm" class="w-24 text-right text-neutral-400">
-                    confirm
-                </label>
-
-                <input id="password_confirm" name="password_confirm" type="password" placeholder="*******"
-                    autocomplete="new-password" required
-                    class="flex-1 bg-neutral-800/50 border border-neutral-800 rounded px-3 py-1.5 text-neutral-300 placeholder-neutral-600 focus:outline-none focus:border-neutral-600 transition" />
-            </div>
-            <button type="submit" class="hidden"></button>
-        </form>
-    </main>
-
-    <footer class="text-xs text-neutral-500 flex flex-col md:flex-row justify-center items-center gap-1 md:gap-2">
-
-        <span>{{.IP}}</span>
-
-        <span class="hidden md:inline">|</span>
-    </footer>
-
+  <footer class="relative z-10 pb-4 px-4 text-[10px] text-neutral-600 flex justify-center">
+    <span>{{.IP}}</span>
+  </footer>
 </body>
 
 </html>
-{{end}}

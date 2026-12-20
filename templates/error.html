@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  {{template "head-icons"}}
+  <title>{{.Code}} ⋆.˚ ap0calypse</title>
+  <meta name="robots" content="noindex">
+  {{asset "error"}}
+</head>
+
+<body class="min-h-screen relative overflow-x-hidden selection:bg-neutral-700 selection:text-white" data-page="error">
+  <canvas id="field" class="fixed inset-0 z-0 pointer-events-none" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <main class="relative z-10 min-h-screen flex flex-col items-center justify-center gap-6 px-5 py-10 text-center">
+    <p id="face" aria-hidden="true" class="text-neutral-600 text-sm select-none">(x_x)</p>
+    <h1 id="code" class="text-neutral-100 font-bold text-7xl sm:text-8xl tracking-widest">{{.Code}}</h1>
+    <p class="text-neutral-400 text-sm">{{.Title}}</p>
+    <p class="text-neutral-600 text-xs max-w-sm">{{.Message}}</p>
+    <div class="flex items-center gap-2">
+      <a href="{{.Href}}" class="btn btn-primary">{{.Label}}</a>
+      <button type="button" id="back" class="btn">← back</button>
+    </div>
+  </main>
+</body>
+
+</html>

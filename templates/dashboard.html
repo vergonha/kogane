@@ -2,168 +2,217 @@
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {{template "head-icons"}}
     <title>ap0calypse ⋆.˚ ☾⭒.˚ reader</title>
-
-    <link rel="apple-touch-icon" sizes="180x180" href="/ap0/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/ap0/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/ap0/favicon-16x16.png">
-    <link rel="manifest" href="/ap0/site.webmanifest">
-
-    <meta name="description" content="are you going to see the rose in the vase or the dust on the table?">
-    <meta property="og:title" content="a̵̢͉͋̈p̶̘͖̦̌́̀0̵̠̼̙͌̒͠c̵̢̣̆ǎ̶͉͖͙̿l̵͖͕̅y̵̼̮̍̇p̸̨͇̌̒̑ṣ̷̯̾ė̶̘̪̊">
-    <meta property="og:description" content="are you going to see the rose in the vase or the dust on the table?">
-    <meta property="og:url" content="https://ap0calypse.rengar.dev/">
-    <meta property="og:site_name" content="晋升">
-    <meta property="og:type" content="website">
-    <meta property="og:image" content="https://i.pinimg.com/736x/ff/de/99/ffde9907b71c9a44f00b9034f5197f58.jpg">
-    <meta property="og:image:width" content="150">
-    <meta property="og:image:height" content="150">
-    <meta property="og:image:alt" content="ap0calypse.rengar.dev logo">
-    <meta name="twitter:card" content="summary">
-    <meta name="twitter:title" content="晋升">
-    <meta name="twitter:description" content="are you going to see the rose in the vase or the dust on the table?">
-
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    </style>
+    {{template "head-og"}}
+    {{asset "dashboard"}}
 </head>
 
-<body
-    class="bg-[#181818] text-[#8e8e8e] font-mono min-h-screen flex flex-col justify-between p-8 selection:bg-neutral-700 selection:text-white">
+<body class="min-h-screen flex flex-col selection:bg-neutral-700 selection:text-white" data-page="dashboard">
+    <div class="grain" aria-hidden="true"></div>
 
-    <header
-        class="max-w-6xl w-full mx-auto flex flex-col sm:flex-row gap-4 justify-between items-center border-b border-neutral-800/60 pb-6 mb-8 text-sm">
-        <div class="flex items-center gap-2">
-            <span class="text-neutral-400">lib::</span>
-            <h1 class="text-neutral-100 font-bold">ap0calypse</h1>
-        </div>
-
-        <div class="relative w-full sm:w-64">
-            <input id="search-input" type="text" placeholder="filter library..."
-                class="w-full bg-neutral-800/30 border border-neutral-800 rounded px-3 py-1.5 text-neutral-300 placeholder-neutral-600 focus:outline-none focus:border-neutral-600 transition" />
-        </div>
-
-        <form method="POST" action="/logout">
-            <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
-            <button class="text-neutral-500 hover:text-neutral-300 transition focus:outline-none">logout</button>
-        </form>
-    </header>
-
-    <section id="reading-now" class="hidden max-w-6xl w-full mx-auto mb-10">
-        <span class="text-xs text-neutral-600 tracking-wider">reading now <span id="reading-now-count"></span></span>
-        <div id="reading-now-list"
-            class="mt-3 flex gap-3 overflow-x-auto pb-2 no-scrollbar border-b border-neutral-800/40 pb-8"></div>
-    </section>
-
-    <main class="max-w-6xl w-full mx-auto flex-grow">
-
-        <div class="flex items-baseline justify-between mb-4">
-            <span class="text-xs text-neutral-600 tracking-wider">library</span>
-            <span id="library-count" class="text-[10px] text-neutral-700"></span>
-        </div>
-
-        <div id="manga-list" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-x-4 gap-y-8">
-            {{range .Mangas}}
-
-            {{$demo := .PublicationDemographic}}
-
-            {{$kind := ""}}
-            {{if eq .OriginalLanguage "ja"}}{{$kind = "manga"}}
-            {{else if eq .OriginalLanguage "ko"}}{{$kind = "manhwa"}}
-            {{else if eq .OriginalLanguage "zh"}}{{$kind = "manhua"}}
-            {{else if eq .OriginalLanguage "zh-hk"}}{{$kind = "manhua"}}
-            {{end}}
-
-            <a href="/manga?title={{.Title}}"
-                class="manga-item group flex flex-col gap-2 focus:outline-none"
-                data-title="{{.Title}}"
-                data-cover="{{.Cover}}"
-                data-tags="{{range .Tags}}{{.}}, {{end}}"
-                data-authors="{{range .Authors}}{{.}}, {{end}}">
-
-                <div
-                    class="relative w-full aspect-[2/3] bg-neutral-800/40 border border-neutral-800 rounded overflow-hidden group-hover:border-neutral-600 group-focus:border-neutral-500 transition">
-
-                    {{if .Cover}}
-                    <img src="{{.Cover}}" alt="Cover of {{.Title}}"
-                        class="w-full h-full object-cover" loading="lazy" />
-                    {{else}}
-                    <div class="w-full h-full flex flex-col items-center justify-center text-neutral-600 select-none">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1"
-                            stroke="currentColor" class="w-7 h-7 mb-2">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25" />
-                        </svg>
-                        <span class="text-[10px] tracking-wider">no cover</span>
-                    </div>
-                    {{end}}
-
-                    <div
-                        class="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-1.5 pt-6 bg-gradient-to-t from-[#181818] via-[#181818]/70 to-transparent">
-                        <span class="text-[9px] text-neutral-300 bg-neutral-900/80 border border-neutral-700/70 rounded-sm px-1.5 py-0.5 leading-none">
-                            {{if $kind}}{{$kind}}{{else if $demo}}{{$demo}}{{else}}title{{end}}
-                        </span>
-                        {{if .Volumes}}
-                        <span class="text-[9px] text-neutral-400 bg-neutral-900/80 border border-neutral-800 rounded-sm px-1.5 py-0.5 leading-none">
-                            {{len .Volumes}}v
-                        </span>
-                        {{end}}
-                    </div>
-                </div>
-
-                <h2 class="manga-title text-[13px] text-neutral-300 font-bold leading-snug line-clamp-2 group-hover:text-white transition">
-                    {{.Title}}</h2>
-
-                {{if .Tags}}
-                <div class="flex flex-wrap gap-1">
-                    {{range $i, $t := .Tags}}{{if lt $i 3}}
-                    <span class="text-[9px] text-neutral-500 border border-neutral-800 rounded-sm px-1.5 py-0.5 leading-none">{{$t}}</span>
-                    {{end}}{{end}}
-                </div>
-                {{end}}
-
-                <p class="text-[10px] text-neutral-600 leading-none">
-                    {{if .Year}}{{.Year}}{{end}}{{if and .Year .Status}} · {{end}}{{if .Status}}{{.Status}}{{end}}
-                </p>
-
-                {{/* kept for the search index only */}}
-                <p class="manga-desc hidden">{{.Description}}</p>
+    <header id="topbar" class="sticky top-0 z-40 border-b border-neutral-800/60 bg-[#181818]/80 backdrop-blur-md">
+        <div class="mx-auto max-w-7xl flex items-center gap-2 sm:gap-3 px-4 sm:px-6 h-14 text-sm">
+            <a href="/dashboard" class="flex items-center gap-2 shrink-0">
+                <span class="text-neutral-500 hidden min-[420px]:inline">lib::</span>
+                <span id="brand" class="text-neutral-100 font-bold">ap0calypse</span>
             </a>
 
-            {{else}}
-            <div class="col-span-full text-center py-20">
-                <p class="text-neutral-600 text-sm">No manga found in /data.</p>
+            <button id="open-palette" type="button"
+                class="flex-1 min-w-0 sm:flex-none sm:w-80 sm:ml-4 flex items-center gap-2 rounded border border-neutral-800 bg-neutral-800/30 hover:border-neutral-600 transition px-3 py-1.5 text-xs text-neutral-500">
+                <span aria-hidden="true">⌕</span>
+                <span class="truncate">search library…</span>
+                <span class="kbd ml-auto hidden sm:inline">Ctrl K</span>
+            </button>
+
+            <div class="hidden sm:block flex-1"></div>
+
+            <button id="random" type="button" class="btn" title="open a random title">⤮<span class="hidden md:inline"> random</span></button>
+            <button id="fx" type="button" class="btn" title="toggle animations and effects">✦<span id="fx-label" class="hidden md:inline"> fx on</span></button>
+
+            <form method="POST" action="/logout">
+                <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+                <button class="btn" aria-label="logout" title="logout"><span class="sm:hidden" aria-hidden="true">⏻</span><span class="hidden sm:inline">logout</span></button>
+            </form>
+        </div>
+    </header>
+
+    <main class="mx-auto max-w-7xl w-full flex-grow px-4 sm:px-6 py-6 space-y-10">
+
+        <div class="grid lg:grid-cols-[minmax(0,1fr)_20rem] gap-8">
+            <!-- hero: continue reading -->
+            <section id="hero" aria-label="continue reading">
+                <p class="label mb-3">continue ›</p>
+
+                <div id="hero-skel" class="rounded-lg border border-neutral-800/80 p-5 flex gap-5">
+                    <div class="skel w-28 sm:w-36 aspect-[2/3] shrink-0"></div>
+                    <div class="flex-1 space-y-3 pt-1">
+                        <div class="skel h-5 w-3/5"></div>
+                        <div class="skel h-3 w-2/5"></div>
+                        <div class="skel h-3 w-1/3"></div>
+                        <div class="flex gap-2 pt-6"><div class="skel h-8 w-28"></div><div class="skel h-8 w-20"></div></div>
+                    </div>
+                </div>
+
+                <div id="hero-card" hidden class="relative overflow-hidden rounded-lg border border-neutral-800">
+                    <div id="hero-bg" class="absolute inset-0 bg-cover bg-center opacity-25 blur-2xl scale-125"></div>
+                    <div class="absolute inset-0 bg-gradient-to-r from-[#181818] via-[#181818]/75 to-[#181818]/30"></div>
+                    <div class="relative flex gap-5 p-5">
+                        <a id="hero-cover-link" href="#" class="shrink-0 w-28 sm:w-36"><div id="hero-cover" class="cover tilt"></div></a>
+                        <div class="min-w-0 flex flex-col gap-2 justify-center">
+                            <h2 id="hero-title" class="text-neutral-100 text-lg sm:text-xl font-bold line-2"></h2>
+                            <p id="hero-sub" class="text-xs text-neutral-500"></p>
+                            <p id="hero-meta" class="text-[11px] text-neutral-600"></p>
+                            <div class="flex flex-wrap gap-2 pt-3">
+                                <a id="hero-continue" href="#" class="btn btn-primary">▶ continue</a>
+                                <a id="hero-details" href="#" class="btn">details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="hero-empty" hidden class="rounded-lg border border-dashed border-neutral-800 p-8 text-center">
+                    <pre id="hero-face" class="text-neutral-600 text-lg leading-none mb-3 select-none">(._.)</pre>
+                    <p class="text-sm text-neutral-400">nothing in progress</p>
+                    <p class="text-xs text-neutral-600 mt-1">pick something from the library below, or let fate decide.</p>
+                    <button id="hero-random" type="button" class="btn mt-4">⤮ surprise me</button>
+                </div>
+            </section>
+
+            <!-- side: top / picks -->
+            <aside id="side" aria-label="highlights">
+                <div class="flex items-baseline justify-between mb-3">
+                    <p id="side-title" class="label">top ›</p>
+                    <button id="side-reroll" type="button" hidden class="text-[10px] text-neutral-500 hover:text-neutral-200 transition">↻ reroll</button>
+                </div>
+                <ol id="side-list" class="space-y-2.5">
+                    <li class="flex gap-3 items-center"><div class="skel w-9 h-[54px]"></div><div class="flex-1 space-y-2"><div class="skel h-3 w-4/5"></div><div class="skel h-2.5 w-1/3"></div></div></li>
+                    <li class="flex gap-3 items-center"><div class="skel w-9 h-[54px]"></div><div class="flex-1 space-y-2"><div class="skel h-3 w-3/5"></div><div class="skel h-2.5 w-2/5"></div></div></li>
+                    <li class="flex gap-3 items-center"><div class="skel w-9 h-[54px]"></div><div class="flex-1 space-y-2"><div class="skel h-3 w-4/6"></div><div class="skel h-2.5 w-1/4"></div></div></li>
+                    <li class="flex gap-3 items-center"><div class="skel w-9 h-[54px]"></div><div class="flex-1 space-y-2"><div class="skel h-3 w-5/6"></div><div class="skel h-2.5 w-1/3"></div></div></li>
+                </ol>
+            </aside>
+        </div>
+
+        <!-- stats -->
+        <section id="stats" class="grid grid-cols-2 sm:grid-cols-4 gap-3" aria-label="library stats">
+            <div class="rounded-lg border border-neutral-800/80 px-4 py-3"><p class="label">titles</p><p id="st-titles" class="text-2xl text-neutral-100 mt-1" data-n="{{len .Mangas}}">0</p></div>
+            <div class="rounded-lg border border-neutral-800/80 px-4 py-3"><p class="label">volumes</p><p id="st-vols" class="text-2xl text-neutral-100 mt-1">0</p></div>
+            <div class="rounded-lg border border-neutral-800/80 px-4 py-3"><p class="label">started</p><p id="st-started" class="text-2xl text-neutral-100 mt-1"><span class="skel inline-block h-6 w-8 align-middle"></span></p></div>
+            <div class="rounded-lg border border-neutral-800/80 px-4 py-3"><p class="label">finished</p><p id="st-done" class="text-2xl text-neutral-100 mt-1"><span class="skel inline-block h-6 w-8 align-middle"></span></p></div>
+        </section>
+
+        <!-- reading now -->
+        <section id="reading" hidden>
+            <p class="label mb-3">reading now <span id="reading-count"></span></p>
+            <div id="reading-list" data-lenis-prevent class="flex gap-3 overflow-x-auto no-scrollbar pb-2"></div>
+        </section>
+
+        <!-- library -->
+        <section id="library" aria-label="library">
+            <div class="flex flex-col gap-3 mb-5">
+                <div class="flex flex-wrap items-center gap-2">
+                    <p class="label mr-2">library ›</p>
+                    <div class="relative flex-1 min-w-[12rem] max-w-md">
+                        <input id="search-input" type="search" placeholder="filter library…  ( / )" autocomplete="off" class="field pr-8" />
+                    </div>
+                    <select id="sort" class="field !w-auto" aria-label="sort">
+                        <option value="library">sort: library</option>
+                        <option value="title">sort: a → z</option>
+                        <option value="year">sort: newest</option>
+                        <option value="volumes">sort: most volumes</option>
+                        <option value="recent">sort: recently read</option>
+                    </select>
+                    <div class="flex">
+                        <button id="view-grid" type="button" class="btn !rounded-r-none" aria-pressed="true" title="grid">▦</button>
+                        <button id="view-list" type="button" class="btn !rounded-l-none !border-l-0" aria-pressed="false" title="list">☰</button>
+                    </div>
+                    <span id="library-count" class="ml-auto text-[10px] text-neutral-600"></span>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2" id="chips">
+                    <div id="kind-chips" class="flex flex-wrap gap-2"></div>
+                    <span class="w-px h-4 bg-neutral-800 mx-1 hidden sm:block"></span>
+                    <div id="status-chips" class="flex flex-wrap gap-2"></div>
+                    <button id="tags-toggle" type="button" class="chip" aria-expanded="false">tags ▾</button>
+                    <button id="clear" type="button" class="text-[11px] text-neutral-500 hover:text-neutral-200 transition" hidden>✕ clear</button>
+                </div>
+                <div id="tag-chips" hidden data-lenis-prevent class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto"></div>
             </div>
-            {{end}}
-        </div>
 
-        <div id="no-results" class="hidden text-center py-20">
-            <p class="text-neutral-600 text-sm">No results found for the search.</p>
-        </div>
+            <div id="manga-grid" data-view="grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-x-4 gap-y-8">
+                {{range $i, $m := .Mangas}}
+                <a href="/manga?title={{$m.Title}}" class="card group focus:outline-none"
+                    data-idx="{{$i}}"
+                    data-title="{{$m.Title}}"
+                    data-cover="{{$m.Cover}}"
+                    data-kind="{{$m.Kind}}"
+                    data-status="{{$m.Status}}"
+                    data-year="{{$m.Year}}"
+                    data-vols="{{len $m.Volumes}}"
+                    data-tags="{{range $m.Tags}}{{.}}|{{end}}"
+                    data-authors="{{range $m.Authors}}{{.}}, {{end}}">
 
-        <div id="see-more-wrap" class="hidden mt-10 pt-6 border-t border-neutral-800/40 flex justify-end items-center gap-4 text-xs">
-            <button id="see-more" type="button"
-                class="text-neutral-500 hover:text-neutral-200 transition focus:outline-none">see more ⌄</button>
-            <button id="see-all" type="button"
-                class="text-neutral-500 hover:text-neutral-200 border border-neutral-800 hover:border-neutral-600 rounded px-3 py-1.5 transition focus:outline-none">see
-                all ›</button>
-        </div>
+                    <div class="cover tilt {{if not $m.Cover}}is-failed{{end}}">
+                        <div class="skel skel-cover"></div>
+                        {{if $m.Cover}}<img class="cover-img" src="{{$m.Cover}}" alt="Cover of {{$m.Title}}" loading="lazy" decoding="async" />{{end}}
+                        <div class="cover-fallback" data-title="{{$m.Title}}"><span>no cover</span></div>
+
+                        <div class="absolute inset-x-1.5 top-1.5 flex items-start justify-between gap-1 z-[1]">
+                            <span class="badge">{{if $m.Kind}}{{$m.Kind}}{{else if $m.PublicationDemographic}}{{$m.PublicationDemographic}}{{else}}title{{end}}</span>
+                        </div>
+                        <div class="absolute inset-x-0 bottom-0 z-[1] flex items-end justify-between gap-1 p-1.5 pt-8 bg-gradient-to-t from-[#181818] via-[#181818]/60 to-transparent">
+                            <span class="badge">{{len $m.Volumes}}v</span>
+                        </div>
+                    </div>
+
+                    <div class="card-body flex flex-col gap-1.5">
+                        <h2 class="manga-title text-[13px] text-neutral-300 font-bold leading-snug line-2 group-hover:text-white transition">{{$m.Title}}</h2>
+                        <p class="text-[10px] text-neutral-600 leading-none">{{if $m.Year}}{{$m.Year}}{{end}}{{if and $m.Year $m.Status}} · {{end}}{{$m.Status}}</p>
+                        {{if $m.Tags}}
+                        <div class="flex flex-wrap gap-1">
+                            {{range $j, $t := $m.Tags}}{{if lt $j 3}}<span class="text-[9px] text-neutral-500 border border-neutral-800 rounded-sm px-1.5 py-0.5 leading-none">{{$t}}</span>{{end}}{{end}}
+                        </div>
+                        {{end}}
+                    </div>
+                    <p class="manga-desc hidden">{{$m.Description}}</p>
+                </a>
+                {{end}}
+            </div>
+
+            <div id="empty" hidden class="text-center py-20">
+                <pre id="empty-face" class="text-neutral-600 text-xl leading-none mb-3 select-none">(;_;)</pre>
+                <p id="empty-text" class="text-neutral-500 text-sm">no results.</p>
+                <button id="empty-clear" type="button" class="btn mt-4">clear filters</button>
+            </div>
+
+            <div id="sentinel" class="h-10"></div>
+        </section>
     </main>
 
-    <footer
-        class="text-[10px] text-neutral-600 flex flex-col md:flex-row justify-center items-center gap-1 md:gap-2 mt-12 pt-6 border-t border-neutral-800/40">
-        <span>ap0calypse v1.0.0</span>
+    <footer class="mx-auto max-w-7xl w-full px-4 sm:px-6 text-[10px] text-neutral-600 flex flex-col md:flex-row justify-center items-center gap-1 md:gap-3 mt-8 py-6 border-t border-neutral-800/40">
+        <span>ap0calypse v1.1.0</span>
         <span class="hidden md:inline">|</span>
         <span>{{len .Mangas}} titles loaded</span>
+        <span class="hidden md:inline">|</span>
+        <span><span class="kbd">/</span> filter · <span class="kbd">Ctrl K</span> palette</span>
     </footer>
 
+    <!-- command palette -->
+    <div id="palette" hidden class="fixed inset-0 z-[80] flex items-start justify-center pt-[12vh] px-4" role="dialog" aria-modal="true" aria-label="search">
+        <div id="palette-backdrop" class="absolute inset-0 bg-black/60 backdrop-blur-sm"></div>
+        <div id="palette-box" class="relative w-full max-w-xl rounded-lg border border-neutral-700 bg-[#1b1b1b] shadow-2xl shadow-black/60 overflow-hidden">
+            <input id="palette-input" type="text" autocomplete="off" spellcheck="false"
+                placeholder="search titles, tags, authors…   or type > for commands"
+                class="w-full bg-transparent px-4 py-3 text-sm text-neutral-200 placeholder-neutral-600 outline-none border-b border-neutral-800" />
+            <ul id="palette-list" data-lenis-prevent role="listbox" class="max-h-[50vh] overflow-y-auto py-1"></ul>
+            <div class="px-4 py-2 border-t border-neutral-800 text-[10px] text-neutral-600 flex gap-4">
+                <span><span class="kbd">↑↓</span> navigate</span><span><span class="kbd">⏎</span> open</span><span><span class="kbd">esc</span> close</span>
+            </div>
+        </div>
+    </div>
 
     <script>window.CSRF_TOKEN = {{.CSRFToken}};</script>
-    <script src="/ap0/js/dashboard.js" defer></script>
-
 </body>
+
 </html>
