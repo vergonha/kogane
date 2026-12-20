@@ -13,10 +13,15 @@ type Renderer struct {
 }
 
 func New(glob string, development bool) (*Renderer, error) {
+	fm, err := funcs(development)
+	if err != nil {
+		return nil, err
+	}
+
 	renderer := &Renderer{
 		development: development,
 		glob:        glob,
-		funcs:       funcs(development),
+		funcs:       fm,
 	}
 
 	if development {
