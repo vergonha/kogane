@@ -12,25 +12,26 @@ func (h *Handler) Reader(w http.ResponseWriter, r *http.Request, session databas
 	vol := r.URL.Query().Get("vol")
 
 	if !library.ValidComponent(title) {
-		http.Error(w, "Invalid parameters", http.StatusBadRequest)
+		h.errorPage(w, http.StatusBadRequest, "Invalid parameters")
 		return
 	}
 
 	manga, ok := h.Library.ByTitle(title)
 	if !ok {
-		http.NotFound(w, r)
+		h.notFound(w)
 		return
 	}
 
 	if !manga.HasVolume(vol) {
-		http.Error(w, "Invalid parameters", http.StatusBadRequest)
+		h.errorPage(w, http.StatusBadRequest, "Invalid parameters")
 		return
 	}
 
-	h.render(w, "reader.html", map[string]string{
+	h.render(w, "reader.html", map[string]any{
 		"Title":     title,
 		"Vol":       vol,
 		"VolLabel":  library.VolumeLabel(vol),
 		"CSRFToken": session.CSRFToken,
+		"Volumes":   manga.Volumes,
 	})
 }

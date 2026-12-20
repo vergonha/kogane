@@ -10,10 +10,17 @@ import (
 )
 
 func (h *Handler) LoginPage(w http.ResponseWriter, r *http.Request) {
+	// "GET /" is a catch-all pattern and logout/register redirect to /login: those two
+	// serve the form, anything else is a real 404
+	if r.URL.Path != "/" && r.URL.Path != "/login" {
+		h.notFound(w)
+		return
+	}
+
 	adminExists, err := h.Auth.AdminExists()
 	if err != nil {
 		log.Printf("check admin: %v", err)
-		http.Error(w, "Internal error", http.StatusInternalServerError)
+		h.errorPage(w, http.StatusInternalServerError, "Internal error")
 		return
 	}
 
@@ -33,14 +40,14 @@ func (h *Handler) LoginSubmit(w http.ResponseWriter, r *http.Request) {
 	ip := auth.ClientIP(r)
 	if !h.Logins.Allow(ip) {
 		log.Printf("login rate limit hit for %s", ip)
-		http.Error(w, "Too many login attempts", http.StatusTooManyRequests)
+		h.errorPage(w, http.StatusTooManyRequests, "Too many login attempts")
 		return
 	}
 
 	adminExists, err := h.Auth.AdminExists()
 	if err != nil {
 		log.Printf("check admin: %v", err)
-		http.Error(w, "Internal error", http.StatusInternalServerError)
+		h.errorPage(w, http.StatusInternalServerError, "Internal error")
 		return
 	}
 
@@ -50,20 +57,20 @@ func (h *Handler) LoginSubmit(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if !h.Turnstile.Verify(r) {
-		http.Error(w, "Invalid CAPTCHA", http.StatusUnauthorized)
+		h.errorPage(w, http.StatusUnauthorized, "Invalid CAPTCHA")
 		return
 	}
 
 	userID, err := h.Auth.Authenticate(r.FormValue("username"), r.FormValue("password"))
 	if err != nil {
-		http.Error(w, "Invalid credentials", http.StatusUnauthorized)
+		h.errorPage(w, http.StatusUnauthorized, "Invalid credentials")
 		return
 	}
 
 	// Drop any older sessions so a login cannot leave a stale one usable.
 	if err := h.Auth.DeleteByUserID(userID); err != nil {
 		log.Printf("clear sessions for user %d: %v", userID, err)
-		http.Error(w, "Internal error", http.StatusInternalServerError)
+		h.errorPage(w, http.StatusInternalServerError, "Internal error")
 		return
 	}
 
@@ -84,12 +91,12 @@ func (h *Handler) registerInitialAdmin(w http.ResponseWriter, r *http.Request) {
 	switch {
 	case errors.Is(err, auth.ErrInvalidRegistration),
 		errors.Is(err, auth.ErrPasswordsDoNotMatch):
-		http.Error(w, err.Error(), http.StatusBadRequest)
+		h.errorPage(w, http.StatusBadRequest, err.Error())
 		return
 
 	case err != nil:
 		log.Printf("create initial admin: %v", err)
-		http.Error(w, "Could not create admin", http.StatusConflict)
+		h.errorPage(w, http.StatusConflict, "Could not create admin")
 		return
 	}
 
@@ -101,7 +108,7 @@ func (h *Handler) registerInitialAdmin(w http.ResponseWriter, r *http.Request) {
 	userID, err := h.Auth.Authenticate(username, password)
 	if err != nil {
 		log.Printf("authenticate new admin: %v", err)
-		http.Error(w, "Internal error", http.StatusInternalServerError)
+		h.errorPage(w, http.StatusInternalServerError, "Internal error")
 		return
 	}
 
@@ -114,7 +121,7 @@ func (h *Handler) registerInitialAdmin(w http.ResponseWriter, r *http.Request) {
 
 func (h *Handler) Logout(w http.ResponseWriter, r *http.Request, session database.Session) {
 	if !auth.ValidCSRF(session, r.FormValue("csrf_token")) {
-		http.Error(w, "Invalid CSRF", http.StatusForbidden)
+		h.errorPage(w, http.StatusForbidden, "Invalid CSRF")
 		return
 	}
 
@@ -130,7 +137,7 @@ func (h *Handler) startSession(w http.ResponseWriter, userID int64) bool {
 	session, err := h.Auth.NewSession(userID)
 	if err != nil {
 		log.Printf("create session for user %d: %v", userID, err)
-		http.Error(w, "Internal error", http.StatusInternalServerError)
+		h.errorPage(w, http.StatusInternalServerError, "Internal error")
 		return false
 	}
 
