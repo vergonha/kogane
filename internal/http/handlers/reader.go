@@ -7,6 +7,11 @@ import (
 	"kogane/internal/library"
 )
 
+type readerData struct {
+	Title, Vol, VolLabel, CSRFToken string
+	Volumes                         []string
+}
+
 func (h *Handler) Reader(w http.ResponseWriter, r *http.Request, session database.Session) {
 	title := r.URL.Query().Get("title")
 	vol := r.URL.Query().Get("vol")
@@ -27,11 +32,11 @@ func (h *Handler) Reader(w http.ResponseWriter, r *http.Request, session databas
 		return
 	}
 
-	h.render(w, "reader.html", map[string]any{
-		"Title":     title,
-		"Vol":       vol,
-		"VolLabel":  library.VolumeLabel(vol),
-		"CSRFToken": session.CSRFToken,
-		"Volumes":   manga.Volumes,
+	h.render(w, "reader.html", readerData{
+		Title:     title,
+		Vol:       vol,
+		VolLabel:  library.VolumeLabel(vol),
+		CSRFToken: session.CSRFToken,
+		Volumes:   manga.Volumes,
 	})
 }

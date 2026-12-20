@@ -5,6 +5,11 @@ import (
 	"net/http"
 )
 
+type errorPageData struct {
+	Code                        int
+	Title, Message, Href, Label string
+}
+
 // errorPage renders the styled error page for browser-facing routes.
 // Status code and message are the same as the plain http.Error it replaces;
 // API/pdf/cover endpoints keep plain text because scripts consume them.
@@ -17,9 +22,7 @@ func (h *Handler) errorPage(w http.ResponseWriter, code int, message string) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
 	w.WriteHeader(code)
-	err := h.Renderer.Render(w, "error.html", map[string]any{
-		"Code": code, "Title": title, "Message": message, "Href": href, "Label": label,
-	})
+	err := h.Renderer.Render(w, "error.html", errorPageData{code, title, message, href, label})
 	if err != nil {
 		log.Printf("template error.html: %v", err)
 	}
