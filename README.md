@@ -111,14 +111,23 @@ KOGANE_TEMPLATES_GLOB=
 git clone <repo-url>
 cd kogane
 cp .env.example .env
+(cd web && npm ci && npm run build)   # front-end bundle -> static/dist (required)
 go run ./cmd/server
 ```
+
+the front end lives in `web/` (vite + typescript + tailwind 4; go templates stay, no spa). `npm run dev` rebuilds on change. the ci runs `npm ci && npm run build` before `go build`.
 
 first time you hit `/` with an empty database, it drops you into registration instead of login. whoever signs up there becomes the admin, and there's only ever one.
 
 ⤿ adding users after that
 ```
 go run ./cmd/cli create-user <username> <password>
+```
+
+⤿ pdf loading benchmark (see `web/bench/RESULTS.md`)
+```
+cd web && npm run bench:pdf          # full matrix
+npm run bench:pdf:assert             # budgets, fails if the reader regresses
 ```
 
 ⤿ building for deploy

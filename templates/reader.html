@@ -2,124 +2,113 @@
 <html lang="en">
 
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  {{template "head-icons"}}
   <title>ap0calypse ⋆.˚ ☾⭒.˚ reader</title>
-
-  <link rel="apple-touch-icon" sizes="180x180" href="/ap0/apple-touch-icon.png">
-  <link rel="icon" type="image/png" sizes="32x32" href="/ap0/favicon-32x32.png">
-  <link rel="icon" type="image/png" sizes="16x16" href="/ap0/favicon-16x16.png">
-  <link rel="manifest" href="/ap0/site.webmanifest">
-
-  <meta name="description" content="are you going to see the rose in the vase or the dust on the table?">
-  <meta property="og:title" content="a̵̢͉͋̈p̶̘͖̦̌́̀0̵̠̼̙͌̒͠c̵̢̣̆ǎ̶͉͖͙̿l̵͖͕̅y̵̼̮̍̇p̸̨͇̌̒̑ṣ̷̯̾ė̶̘̪̊">
-  <meta property="og:description" content="are you going to see the rose in the vase or the dust on the table?">
-  <meta property="og:url" content="https://ap0calypse.rengar.dev/">
-  <meta property="og:site_name" content="晋升">
-  <meta property="og:type" content="website">
-  <meta property="og:image" content="https://i.pinimg.com/736x/ff/de/99/ffde9907b71c9a44f00b9034f5197f58.jpg">
-  <meta property="og:image:width" content="150">
-  <meta property="og:image:height" content="150">
-  <meta property="og:image:alt" content="ap0calypse.rengar.dev logo">
-  <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="晋升">
-  <meta name="twitter:description" content="are you going to see the rose in the vase or the dust on the table?">
-
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-
-    @keyframes loading-bar {
-      0% {
-        transform: translateX(-140%);
-      }
-
-      100% {
-        transform: translateX(340%);
-      }
-    }
-
-    .progress-loading {
-      position: relative;
-      overflow: hidden;
-    }
-
-    .progress-loading #progressBar {
-      width: 100% !important;
-      background: transparent;
-    }
-
-    .progress-loading #progressBar::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      width: 30%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.9), transparent);
-      animation: loading-bar 1.1s linear infinite;
-    }
-  </style>
+  {{template "head-og"}}
+  {{asset "reader"}}
 </head>
 
-<body
-  class="bg-[#181818] text-[#8e8e8e] font-mono min-h-screen flex flex-col justify-between selection:bg-neutral-700 selection:text-white">
-  <header class="sticky top-0 z-50 w-full bg-[#181818]/90 backdrop-blur-md border-b border-neutral-800/60">
-    <div class="flex flex-col gap-3 px-4 py-3 text-xs sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-4">
-      <div class="flex items-center justify-between gap-3 sm:contents">
-        <a href="/dashboard" class="shrink-0 text-neutral-500 hover:text-neutral-300 transition">← back</a>
-        <span class="block text-neutral-300 font-bold truncate max-w-full sm:max-w-[40vw]">
-          {{.Title}} / {{.VolLabel}}
-        </span>
+<body class="h-dvh overflow-hidden selection:bg-neutral-700 selection:text-white" data-page="reader">
+
+  <header id="rh" class="fixed top-0 inset-x-0 z-50 border-b border-neutral-800/60 bg-[#181818]/85 backdrop-blur-md transition-transform duration-300">
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 sm:px-5 py-2.5 text-xs">
+      <a id="back" href="/manga?title={{.Title}}" class="shrink-0 text-neutral-500 hover:text-neutral-200 transition">← back</a>
+      <span id="doc-title" class="min-w-0 flex-1 truncate text-neutral-300 font-bold">{{.Title}} <span class="text-neutral-600 font-normal">/ {{.VolLabel}}</span></span>
+
+      <div class="flex items-center gap-1.5 text-neutral-500 select-none">
+        <input id="pageInput" type="number" min="1" disabled aria-label="page"
+          class="w-12 bg-neutral-900/50 border border-neutral-800 rounded text-center py-1 text-neutral-200 focus:outline-none focus:border-neutral-500 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" />
+        <span>/</span><span id="totalPages" class="min-w-[1.5rem]">…</span>
       </div>
 
-      <div class="flex items-center justify-center gap-3 sm:gap-4 sm:justify-between">
-        <div class="flex items-center gap-2 border border-neutral-800 rounded px-2 py-1 bg-neutral-900/30">
-          <button id="zoomOut" class="text-neutral-500 hover:text-neutral-300 px-1 font-bold focus:outline-none"
-            title="Zoom Out">-[z]</button>
-          <span id="zoomLevel" class="text-neutral-400 select-none min-w-[2.5rem] text-center">100%</span>
-          <button id="zoomIn" class="text-neutral-500 hover:text-neutral-300 px-1 font-bold focus:outline-none"
-            title="Zoom In">+[x]</button>
-        </div>
-        <div class="flex items-center gap-1.5 text-neutral-500 shrink-0 select-none">
-          <input id="pageInput" type="number" min="1"
-            class="w-10 bg-neutral-900/50 border border-neutral-800/80 rounded text-center py-0.5 text-neutral-300 focus:outline-none focus:border-neutral-600 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none text-xs" />
-          <span>/</span>
-          <span id="totalPages" class="min-w-[1.5rem]">0</span>
-        </div>
+      <div class="flex items-center gap-1" role="group" aria-label="reading mode">
+        <button id="m-single" type="button" class="btn !px-2 !py-1" title="single page (m)" aria-pressed="true">▭</button>
+        <button id="m-spread" type="button" class="btn !px-2 !py-1" title="two pages (m)" aria-pressed="false">▯▯</button>
+        <button id="m-scroll" type="button" class="btn !px-2 !py-1" title="continuous scroll (m)" aria-pressed="false">☰</button>
+        <button id="dir" type="button" class="btn !px-2 !py-1" title="reading direction (d)">ltr →</button>
       </div>
-    </div>
 
-    <div class="w-full bg-[#181818]/95">
-      <div id="loadingText"
-        class="hidden px-4 py-2 text-[11px] tracking-wider text-neutral-300 border-t border-neutral-800/40 sm:px-6">
-        fetching pages...
-      </div>
-      <div id="progressTrack" class="h-1.5 w-full bg-neutral-900/80 overflow-hidden relative">
-        <div id="progressBar" class="h-full w-0 bg-neutral-300 transition-[width] duration-300 ease-out"></div>
+      <div class="flex items-center gap-1">
+        <button id="zoomOut" type="button" class="btn !px-2 !py-1" title="zoom out (z)">−</button>
+        <span id="zoomLevel" class="w-10 text-center text-neutral-400 select-none">100%</span>
+        <button id="zoomIn" type="button" class="btn !px-2 !py-1" title="zoom in (x)">+</button>
+        <button id="fit" type="button" class="btn !px-2 !py-1" title="fit width / height (w)">↔</button>
+        <button id="full" type="button" class="btn !px-2 !py-1" title="fullscreen (f)">⛶</button>
+        <button id="help-btn" type="button" class="btn !px-2 !py-1" title="shortcuts (?)">?</button>
       </div>
     </div>
+    <div id="loadtrack" class="h-0.5 w-full bg-neutral-900/80 overflow-hidden relative"><i id="loadbar" class="absolute inset-y-0 left-0 bg-neutral-300 transition-[width] duration-300" style="width:0"></i></div>
   </header>
 
-  <main id="readerContainer"
-    class="flex-grow flex flex-col items-center py-4 sm:py-6 gap-4 sm:gap-6 overflow-y-auto overflow-x-auto w-full px-2 sm:px-4 cursor-pointer select-none">
-    <div id="pagesWrapper" class="flex flex-col items-center gap-4 transition-all duration-200"></div>
+  <main id="rc" class="absolute inset-0 overflow-auto" style="overscroll-behavior:contain">
+    <div class="min-h-full flex pt-14 pb-16">
+      <div id="pages" class="m-auto flex items-start justify-center gap-3"></div>
+    </div>
   </main>
 
+  <footer id="rf" class="fixed bottom-0 inset-x-0 z-50 border-t border-neutral-800/60 bg-[#181818]/85 backdrop-blur-md transition-transform duration-300 pb-[env(safe-area-inset-bottom)]">
+    <div class="flex items-center gap-3 px-3 sm:px-5 py-2.5 text-[11px] text-neutral-500">
+      <button id="prevVol" type="button" class="hover:text-neutral-200 transition disabled:opacity-30" title="previous volume">⏮</button>
+      <input id="slider" type="range" min="1" max="1" value="1" disabled aria-label="page slider" class="vslider flex-1" />
+      <button id="nextVol" type="button" class="hover:text-neutral-200 transition disabled:opacity-30" title="next volume">⏭</button>
+    </div>
+  </footer>
+
+  <!-- boot: skeleton page while the document opens -->
+  <div id="boot" class="fixed inset-0 z-40 flex flex-col items-center justify-center gap-4 bg-[#181818]">
+    <div class="skel w-[min(72vw,360px)] aspect-[11/16]"></div>
+    <p id="boot-text" class="text-[11px] tracking-wider text-neutral-400">⠋ opening volume…</p>
+    <p id="boot-sub" class="text-[10px] text-neutral-600 h-3"></p>
+  </div>
+
+  <div id="error" hidden class="fixed inset-0 z-[60] flex items-center justify-center bg-[#181818]/95 px-6">
+    <div class="text-center max-w-sm">
+      <pre class="text-neutral-500 text-2xl leading-none mb-3 select-none">(x_x)</pre>
+      <p class="text-sm text-neutral-300">could not load this volume</p>
+      <p id="error-msg" class="text-[11px] text-neutral-600 mt-2 break-words"></p>
+      <div class="flex gap-2 justify-center mt-5">
+        <button id="retry" type="button" class="btn btn-primary">retry</button>
+        <a href="/manga?title={{.Title}}" class="btn">back to title</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="endcard" hidden class="fixed inset-0 z-[55] flex items-center justify-center bg-black/70 backdrop-blur-sm px-6">
+    <div class="rounded-lg border border-neutral-700 bg-[#1b1b1b] p-6 text-center max-w-xs w-full">
+      <pre class="text-neutral-500 text-xl leading-none mb-3 select-none">(^_^)</pre>
+      <p class="text-sm text-neutral-200">end of volume</p>
+      <div class="flex flex-col gap-2 mt-5">
+        <a id="end-next" href="#" class="btn btn-primary" hidden>next volume ⏭</a>
+        <a href="/manga?title={{.Title}}" class="btn">back to title</a>
+        <button id="end-close" type="button" class="text-[11px] text-neutral-500 hover:text-neutral-200 transition mt-1">keep reading</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="help" hidden class="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 backdrop-blur-sm px-6">
+    <div class="rounded-lg border border-neutral-700 bg-[#1b1b1b] p-6 w-full max-w-sm text-xs text-neutral-400">
+      <p class="label mb-3">shortcuts ›</p>
+      <ul class="space-y-1.5">
+        <li><span class="kbd">←</span> <span class="kbd">→</span> turn page (direction aware)</li>
+        <li><span class="kbd">space</span> / <span class="kbd">shift+space</span> next / previous</li>
+        <li><span class="kbd">home</span> <span class="kbd">end</span> first / last page</li>
+        <li><span class="kbd">m</span> mode · <span class="kbd">d</span> direction · <span class="kbd">w</span> fit</li>
+        <li><span class="kbd">z</span> <span class="kbd">x</span> zoom out / in · <span class="kbd">f</span> fullscreen</li>
+        <li><span class="kbd">h</span> hide / show bars · <span class="kbd">esc</span> close</li>
+      </ul>
+      <p class="mt-4 text-[10px] text-neutral-600">tap: left / right edges turn the page, the middle toggles the bars. swipe also works.</p>
+    </div>
+  </div>
 
   <script>
+    window.CSRF_TOKEN = {{.CSRFToken}};
     window.READER_CONFIG = {
       title: {{.Title}},
       vol: {{.Vol}},
       csrf: {{.CSRFToken}},
+      volumes: {{.Volumes}},
     };
   </script>
-  <script type="module" src="/ap0/js/reader.js"></script>
 </body>
 
 </html>

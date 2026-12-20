@@ -2,150 +2,121 @@
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {{template "head-icons"}}
     <title>{{.Manga.Title}} ⋆.˚ ap0calypse</title>
-
-    <link rel="apple-touch-icon" sizes="180x180" href="/ap0/apple-touch-icon.png">
-    <link rel="icon" type="image/png" sizes="32x32" href="/ap0/favicon-32x32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="/ap0/favicon-16x16.png">
-    <link rel="manifest" href="/ap0/site.webmanifest">
-
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    </style>
+    {{asset "manga"}}
 </head>
 
-<body
-    class="bg-[#181818] text-[#8e8e8e] font-mono min-h-screen flex flex-col justify-between p-8 selection:bg-neutral-700 selection:text-white">
+<body class="min-h-screen flex flex-col selection:bg-neutral-700 selection:text-white" data-page="manga">
+    <div class="grain" aria-hidden="true"></div>
+    <div id="backdrop" aria-hidden="true" data-cover="{{.Manga.Cover}}"
+        class="fixed inset-x-0 top-0 h-[75vh] z-0 pointer-events-none bg-cover bg-center opacity-0 blur-3xl scale-125 transition-opacity duration-1000"
+        style="-webkit-mask-image:linear-gradient(#000 20%,transparent);mask-image:linear-gradient(#000 20%,transparent)"></div>
 
-    <header
-        class="max-w-3xl w-full mx-auto flex flex-row gap-4 justify-between items-center border-b border-neutral-800/60 pb-6 mb-8 text-sm">
-        <div class="flex items-center gap-4">
-            <a href="/dashboard" class="text-neutral-500 hover:text-neutral-300 transition">← library</a>
+    <header id="topbar" class="sticky top-0 z-40 border-b border-neutral-800/60 bg-[#181818]/70 backdrop-blur-md">
+        <div class="mx-auto max-w-4xl flex items-center gap-3 px-4 sm:px-6 h-14 text-sm">
+            <a href="/dashboard" class="text-neutral-500 hover:text-neutral-200 transition shrink-0">← library</a>
+            <div class="flex-1 flex justify-center items-center gap-2 min-w-0">
+                <span class="text-neutral-500 hidden min-[420px]:inline">lib::</span>
+                <span id="brand" class="text-neutral-100 font-bold">ap0calypse</span>
+            </div>
+            <button id="fx" type="button" class="btn" title="toggle animations and effects">✦<span id="fx-label" class="hidden sm:inline"> fx on</span></button>
+            <form method="POST" action="/logout">
+                <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
+                <button class="btn" aria-label="logout" title="logout"><span class="sm:hidden" aria-hidden="true">⏻</span><span class="hidden sm:inline">logout</span></button>
+            </form>
         </div>
-        <div class="flex items-center gap-2">
-            <span class="text-neutral-400">lib::</span>
-            <h1 class="text-neutral-100 font-bold">ap0calypse</h1>
-        </div>
-        <form method="POST" action="/logout">
-            <input type="hidden" name="csrf_token" value="{{.CSRFToken}}">
-            <button class="text-neutral-500 hover:text-neutral-300 transition focus:outline-none">logout</button>
-        </form>
     </header>
 
-    <main class="max-w-3xl w-full mx-auto flex-grow space-y-10"
-        data-title="{{.Manga.Title}}"
-        id="manga-page">
+    <main class="relative z-10 mx-auto max-w-4xl w-full flex-grow px-4 sm:px-6 py-8 space-y-10"
+        data-title="{{.Manga.Title}}" id="manga-page">
 
-        <section id="manga-header" class="relative">
-
-            <div id="header-skeleton" class="absolute inset-0 z-10 flex flex-col sm:flex-row gap-6 sm:items-start animate-pulse">
-                <div class="w-40 sm:w-44 h-64 bg-neutral-800/40 border border-neutral-800 rounded shrink-0 mx-auto sm:mx-0"></div>
-                <div class="flex-1 flex flex-col gap-3 min-w-0 pt-1">
-                    <div class="h-5 w-2/5 bg-neutral-800/50 rounded"></div>
-                    <div class="h-3 w-1/3 bg-neutral-800/40 rounded"></div>
-                    <div class="h-3 w-1/4 bg-neutral-800/40 rounded"></div>
-                    <div class="flex flex-wrap gap-1.5 mt-1">
-                        <div class="h-4 w-14 bg-neutral-800/40 rounded"></div>
-                        <div class="h-4 w-12 bg-neutral-800/40 rounded"></div>
-                        <div class="h-4 w-16 bg-neutral-800/40 rounded"></div>
-                        <div class="h-4 w-12 bg-neutral-800/40 rounded"></div>
-                    </div>
-                    <div class="space-y-2 mt-2">
-                        <div class="h-2.5 w-full bg-neutral-800/40 rounded"></div>
-                        <div class="h-2.5 w-full bg-neutral-800/40 rounded"></div>
-                        <div class="h-2.5 w-11/12 bg-neutral-800/40 rounded"></div>
-                        <div class="h-2.5 w-4/5 bg-neutral-800/40 rounded"></div>
-                    </div>
+        <section id="manga-header" class="flex flex-col sm:flex-row gap-6 sm:gap-8 sm:items-start">
+            <div class="w-44 sm:w-52 shrink-0 mx-auto sm:mx-0">
+                <div id="cover" class="cover tilt {{if not .Manga.Cover}}is-failed{{end}}" style="view-transition-name: cover">
+                    <div class="skel skel-cover"></div>
+                    {{if .Manga.Cover}}<img class="cover-img" src="{{.Manga.Cover}}" alt="Cover of {{.Manga.Title}}" decoding="async" fetchpriority="high" />{{end}}
+                    <div class="cover-fallback" data-title="{{.Manga.Title}}"><span>no cover</span></div>
                 </div>
             </div>
 
-            <div id="header-content" class="invisible flex flex-col sm:flex-row gap-6 sm:items-start">
-                {{if .Manga.Cover}}
-                <div class="w-40 sm:w-44 bg-neutral-800/40 border border-neutral-800 rounded overflow-hidden shrink-0 mx-auto sm:mx-0">
-                    <img id="cover-img" src="{{.Manga.Cover}}" alt="Cover of {{.Manga.Title}}"
-                        class="block w-full h-auto" />
+            <div class="flex-1 min-w-0 flex flex-col gap-3 text-center sm:text-left">
+                <div class="flex flex-wrap gap-1.5 justify-center sm:justify-start reveal">
+                    {{if .Manga.Kind}}<span class="badge">{{.Manga.Kind}}</span>{{end}}
+                    {{if .Manga.Status}}<span class="badge">{{.Manga.Status}}</span>{{end}}
+                    {{if .Manga.Year}}<span class="badge">{{.Manga.Year}}</span>{{end}}
+                    <span class="badge">{{len .Manga.Volumes}} vol</span>
                 </div>
-                {{else}}
-                <div class="w-40 sm:w-44 h-64 bg-neutral-800/40 border border-neutral-800 rounded flex items-center justify-center text-neutral-600 shrink-0 mx-auto sm:mx-0 select-none">
-                    <span class="text-[10px] uppercase tracking-wider">no cover</span>
+
+                <h2 id="manga-title" class="text-neutral-100 text-2xl sm:text-3xl font-bold leading-tight">{{.Manga.Title}}</h2>
+
+                {{if or .Manga.Authors .Manga.Artists}}
+                <p class="text-xs text-neutral-500 reveal">
+                    {{range $i, $a := .Manga.Authors}}{{if $i}}, {{end}}{{$a}}{{end}}
+                    {{if and .Manga.Authors .Manga.Artists}} · {{end}}
+                    {{range $i, $a := .Manga.Artists}}{{if $i}}, {{end}}{{$a}}{{end}}
+                </p>
+                {{end}}
+
+                {{if .Manga.Tags}}
+                <div class="flex flex-wrap gap-1.5 justify-center sm:justify-start reveal">
+                    {{range .Manga.Tags}}<a href="/dashboard?tags={{.}}" class="chip !text-[10px] !py-0.5">{{.}}</a>{{end}}
                 </div>
                 {{end}}
 
-                <div class="flex-1 flex flex-col gap-2 min-w-0 text-center sm:text-left">
-                    <h2 class="text-neutral-100 text-xl font-bold">{{.Manga.Title}}</h2>
+                <div class="reveal">
+                    <p id="manga-description" class="text-xs text-neutral-500 leading-relaxed whitespace-pre-line line-clamp-5">{{if .Manga.Description}}{{.Manga.Description}}{{else}}No description available yet for this title.{{end}}</p>
+                    <button id="description-toggle" type="button" hidden aria-expanded="false"
+                        class="mt-1 text-[11px] text-neutral-600 hover:text-neutral-300 transition">read more ⌄</button>
+                </div>
 
-                    {{if or .Manga.Authors .Manga.Artists}}
-                    <p class="text-xs text-neutral-500">
-                        {{range $i, $a := .Manga.Authors}}{{if $i}}, {{end}}{{$a}}{{end}}
-                        {{if and .Manga.Authors .Manga.Artists}} · {{end}}
-                        {{range $i, $a := .Manga.Artists}}{{if $i}}, {{end}}{{$a}}{{end}}
-                    </p>
-                    {{end}}
-
-                    <p class="text-xs text-neutral-600">
-                        {{if .Manga.Year}}{{.Manga.Year}} · {{end}}{{if .Manga.Status}}{{.Manga.Status}} · {{end}}{{len .Manga.Volumes}} volumes
-                    </p>
-
-                    {{if .Manga.Tags}}
-                    <div class="flex flex-wrap gap-1.5 justify-center sm:justify-start mt-2">
-                        {{range .Manga.Tags}}
-                        <span class="text-[10px] text-neutral-500 border border-neutral-800 rounded px-2 py-0.5">{{.}}</span>
-                        {{end}}
+                <!-- primary action -->
+                <div id="actions" class="reveal flex flex-col gap-3 pt-2">
+                    <div id="action-skel" class="flex gap-2"><div class="skel h-9 w-44"></div></div>
+                    <div id="action-row" hidden class="flex flex-wrap items-center gap-2 justify-center sm:justify-start">
+                        <a id="primary" href="#" class="btn btn-primary"></a>
+                        <button id="mark-done" type="button" class="btn" hidden>✓ mark finished</button>
+                        <button id="reset" type="button" class="btn" hidden>↺ reset progress</button>
                     </div>
-                    {{end}}
-
-                    <div id="description-block" class="mt-2 flex flex-col items-center sm:items-start gap-1">
-                        <p id="manga-description" class="w-full text-xs text-neutral-500 leading-relaxed whitespace-pre-line">
-                            {{if .Manga.Description}}{{.Manga.Description}}{{else}}No description available yet for this title.{{end}}
-                        </p>
-                        <button id="description-toggle" type="button" aria-expanded="false" aria-label="Expand description"
-                            class="hidden text-neutral-600 hover:text-neutral-300 transition focus:outline-none">
-                            <svg id="description-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 transition-transform">
-                                <polyline points="6 9 12 15 18 9"></polyline>
-                            </svg>
-                        </button>
+                    <div id="resume-meta" hidden class="max-w-xs mx-auto sm:mx-0 w-full">
+                        <div class="progress-line"><i id="resume-bar"></i></div>
+                        <p id="resume-text" class="mt-1.5 text-[10px] text-neutral-600"></p>
                     </div>
                 </div>
             </div>
         </section>
 
-        <section id="continue-reading-section" class="hidden">
-            <span class="text-xs text-neutral-600 uppercase tracking-wider">continue reading</span>
-            <div class="border-t border-neutral-800/40 mt-2 pt-3 flex items-center justify-between gap-4">
-                <div>
-                    <p id="continue-reading-label" class="text-neutral-300 text-sm"></p>
-                    <p id="continue-reading-sub" class="text-xs text-neutral-600 mt-1"></p>
+        <section id="volumes-section">
+            <div class="flex flex-wrap items-center gap-2 mb-3">
+                <p class="label mr-2">volumes <span id="volume-count" class="text-neutral-600"></span> ›</p>
+                <input id="volume-search" type="search" placeholder="search volumes…  ( / )" autocomplete="off" class="field !w-auto flex-1 min-w-[10rem] max-w-xs" />
+                <button id="vol-order" type="button" class="btn" title="sort order">↑ oldest</button>
+                <div class="flex">
+                    <button id="vview-list" type="button" class="btn !rounded-r-none" aria-pressed="true" title="list">☰</button>
+                    <button id="vview-grid" type="button" class="btn !rounded-l-none !border-l-0" aria-pressed="false" title="grid">▦</button>
                 </div>
-                <a id="continue-reading-link"
-                    class="shrink-0 bg-neutral-800/30 border border-neutral-800 hover:border-neutral-600 text-neutral-300 hover:text-white transition px-4 py-2 rounded text-xs">
-                    Continue reading
-                </a>
             </div>
-        </section>
 
-        <section>
-            <span class="text-xs text-neutral-600 uppercase tracking-wider">volumes</span>
-            <div class="border-t border-neutral-800/40 mt-2 pt-3 space-y-3">
-                <input id="volume-search" type="text" placeholder="Search volumes..."
-                    class="w-full bg-neutral-800/30 border border-neutral-800 rounded px-3 py-1.5 text-neutral-300 placeholder-neutral-600 focus:outline-none focus:border-neutral-600 transition text-sm" />
-
-                <div id="volume-list" class="divide-y divide-neutral-800/40"></div>
-                <p id="volume-no-results" class="hidden text-center text-neutral-600 text-sm py-8">No volumes match your search.</p>
+            <div id="volume-list" class="rounded-lg border border-neutral-800/70 divide-y divide-neutral-800/50 overflow-hidden">
+                {{/* skeleton rows, replaced by manga.ts on load */}}
+                <div class="flex items-center gap-3 px-4 py-3"><div class="skel h-3 w-8"></div><div class="skel h-3 w-2/5"></div><div class="skel h-3 w-12 ml-auto"></div></div>
+                <div class="flex items-center gap-3 px-4 py-3"><div class="skel h-3 w-8"></div><div class="skel h-3 w-1/3"></div><div class="skel h-3 w-12 ml-auto"></div></div>
+                <div class="flex items-center gap-3 px-4 py-3"><div class="skel h-3 w-8"></div><div class="skel h-3 w-1/2"></div><div class="skel h-3 w-12 ml-auto"></div></div>
+                <div class="flex items-center gap-3 px-4 py-3"><div class="skel h-3 w-8"></div><div class="skel h-3 w-2/5"></div><div class="skel h-3 w-12 ml-auto"></div></div>
+            </div>
+            <div id="volume-empty" hidden class="text-center py-12">
+                <pre class="text-neutral-600 text-lg leading-none mb-2 select-none">(._.)</pre>
+                <p class="text-sm text-neutral-600">no volumes match.</p>
             </div>
         </section>
     </main>
 
-    <footer
-        class="text-[10px] text-neutral-600 flex flex-col md:flex-row justify-center items-center gap-1 md:gap-2 mt-12 pt-6 border-t border-neutral-800/40">
-        <span>ap0calypse v1.0.0</span>
+    <footer class="relative z-10 mx-auto max-w-4xl w-full px-4 sm:px-6 text-[10px] text-neutral-600 flex justify-center gap-3 mt-8 py-6 border-t border-neutral-800/40">
+        <span>ap0calypse v1.1.0</span>
     </footer>
 
     <script>
+        window.CSRF_TOKEN = {{.CSRFToken}};
         window.MANGA_CONFIG = {
             title: {{.Manga.Title}},
             volumes: {{.Manga.Volumes}},
@@ -156,7 +127,6 @@
             }{{else}}null{{end}},
         };
     </script>
-    <script src="/ap0/js/manga.js" defer></script>
-
 </body>
+
 </html>
