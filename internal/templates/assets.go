@@ -30,8 +30,8 @@ func assetTags(manifest map[string]manifestEntry, name string) (template.HTML, e
 
 	var css, chunks []string
 	seen := map[string]bool{}
-	var walk func(key string, ent manifestEntry)
-	walk = func(key string, ent manifestEntry) {
+	var walk func(ent manifestEntry)
+	walk = func(ent manifestEntry) {
 		css = append(css, ent.CSS...)
 		for _, imp := range ent.Imports {
 			if seen[imp] {
@@ -40,11 +40,11 @@ func assetTags(manifest map[string]manifestEntry, name string) (template.HTML, e
 			seen[imp] = true
 			if c, ok := manifest[imp]; ok {
 				chunks = append(chunks, c.File)
-				walk(imp, c)
+				walk(c)
 			}
 		}
 	}
-	walk("src/"+name+".ts", e)
+	walk(e)
 
 	var b strings.Builder
 	for _, c := range css {
@@ -66,20 +66,28 @@ func loadManifest() (map[string]manifestEntry, error) {
 	return m, json.Unmarshal(data, &m)
 }
 
-// funcs: manifest is re-read per call in development, once otherwise.
-func funcs(development bool) template.FuncMap {
-	var cached map[string]manifestEntry
+// funcs: in production the manifest is read once here and only read afterwards, so
+// concurrent requests share it safely and a missing build fails at startup. In
+// development it is re-read per call into a local, so rebuilds show up without a restart.
+func funcs(development bool) (template.FuncMap, error) {
+	var prod map[string]manifestEntry
+	if !development {
+		var err error
+		if prod, err = loadManifest(); err != nil {
+			return nil, err
+		}
+	}
+
 	return template.FuncMap{
 		"asset": func(name string) (template.HTML, error) {
-			m := cached
-			if m == nil || development {
+			m := prod
+			if development {
 				var err error
 				if m, err = loadManifest(); err != nil {
 					return "", err
 				}
-				cached = m
 			}
 			return assetTags(m, name)
 		},
-	}
+	}, nil
 }

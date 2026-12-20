@@ -1,6 +1,8 @@
 package templates
 
 import (
+	"html/template"
+	"sync"
 	"kogane/internal/library"
 	"net/http/httptest"
 	"os"
@@ -75,5 +77,32 @@ func TestTemplatesRender(t *testing.T) {
 		if strings.Contains(body, "<script>x</script>") || strings.Contains(body, "<b>T</b>") {
 			t.Fatalf("%s: unescaped data", name)
 		}
+	}
+}
+
+func TestAssetConcurrent(t *testing.T) {
+	if _, err := os.Stat("../../static/dist/.vite/manifest.json"); err != nil {
+		t.Skip("web not built")
+	}
+	if err := os.Chdir("../.."); err != nil {
+		t.Fatal(err)
+	}
+	for _, dev := range []bool{false, true} {
+		fm, err := funcs(dev)
+		if err != nil {
+			t.Fatal(err)
+		}
+		asset := fm["asset"].(func(string) (template.HTML, error))
+		var wg sync.WaitGroup
+		for i := 0; i < 32; i++ {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				if _, err := asset("auth"); err != nil {
+					t.Error(err)
+				}
+			}()
+		}
+		wg.Wait()
 	}
 }
