@@ -1,7 +1,7 @@
 package templates
 
 import (
-	"html/template"
+	"reflect"
 	"sync"
 	"kogane/internal/library"
 	"net/http/httptest"
@@ -16,15 +16,13 @@ func TestAssetTags(t *testing.T) {
 		"_shared.js":  {File: "assets/shared.js", CSS: []string{"assets/shared.css"}},
 	}
 	got, err := assetTags(m, "auth")
-	s := string(got)
-	for _, want := range []string{
-		`<script type="module" src="/ap0/dist/assets/auth-abc.js">`,
-		`<link rel="stylesheet" href="/ap0/dist/assets/shared.css">`, // css of an imported chunk
-		`<link rel="modulepreload" href="/ap0/dist/assets/shared.js">`,
-	} {
-		if err != nil || !strings.Contains(s, want) {
-			t.Fatalf("missing %q in %q (err %v)", want, s, err)
-		}
+	want := assetSet{
+		CSS:     []string{"/ap0/dist/assets/shared.css"}, // css of an imported chunk
+		Preload: []string{"/ap0/dist/assets/shared.js"},
+		Script:  "/ap0/dist/assets/auth-abc.js",
+	}
+	if err != nil || !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %+v (err %v), want %+v", got, err, want)
 	}
 	if _, err := assetTags(m, "nope"); err == nil {
 		t.Fatal("expected error for unknown entry")
@@ -92,7 +90,7 @@ func TestAssetConcurrent(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		asset := fm["asset"].(func(string) (template.HTML, error))
+		asset := fm["asset"].(func(string) (assetSet, error))
 		var wg sync.WaitGroup
 		for i := 0; i < 32; i++ {
 			wg.Add(1)
