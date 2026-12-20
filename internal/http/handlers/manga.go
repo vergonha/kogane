@@ -7,7 +7,20 @@ import (
 	"net/http"
 
 	"kogane/internal/database"
+	"kogane/internal/library"
 )
+
+type mangaPreviewData struct {
+	Manga   library.Manga
+	PageURL string
+}
+
+type mangaData struct {
+	Manga       library.Manga
+	CSRFToken   string
+	Progress    database.ReadingProgress
+	HasProgress bool
+}
 
 func (h *Handler) MangaPreview(w http.ResponseWriter, r *http.Request) {
 	manga, ok := h.Library.ByTitle(r.URL.Query().Get("title"))
@@ -16,9 +29,9 @@ func (h *Handler) MangaPreview(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	h.render(w, "manga_preview.html", map[string]any{
-		"Manga":   manga,
-		"PageURL": h.Config.PublicURL + r.URL.RequestURI(),
+	h.render(w, "manga_preview.html", mangaPreviewData{
+		Manga:   manga,
+		PageURL: h.Config.PublicURL + r.URL.RequestURI(),
 	})
 }
 
@@ -39,10 +52,10 @@ func (h *Handler) MangaDetails(w http.ResponseWriter, r *http.Request, session d
 		return
 	}
 
-	h.render(w, "manga.html", map[string]any{
-		"Manga":       manga,
-		"CSRFToken":   session.CSRFToken,
-		"Progress":    progress,
-		"HasProgress": err == nil,
+	h.render(w, "manga.html", mangaData{
+		Manga:       manga,
+		CSRFToken:   session.CSRFToken,
+		Progress:    progress,
+		HasProgress: err == nil,
 	})
 }

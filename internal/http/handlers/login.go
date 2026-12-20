@@ -9,6 +9,10 @@ import (
 	"kogane/internal/database"
 )
 
+type loginData struct {
+	IP, UserAgent, TurnstileSiteKey string
+}
+
 func (h *Handler) LoginPage(w http.ResponseWriter, r *http.Request) {
 	// "GET /" is a catch-all pattern and logout/register redirect to /login: those two
 	// serve the form, anything else is a real 404
@@ -25,14 +29,14 @@ func (h *Handler) LoginPage(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if !adminExists {
-		h.render(w, "register.html", map[string]string{})
+		h.render(w, "register.html", loginData{IP: r.Header.Get("CF-Connecting-IP")})
 		return
 	}
 
-	h.render(w, "login.html", map[string]string{
-		"IP":               r.Header.Get("CF-Connecting-IP"),
-		"UserAgent":        r.UserAgent(),
-		"TurnstileSiteKey": h.Config.TurnstileSiteKey,
+	h.render(w, "login.html", loginData{
+		IP:               r.Header.Get("CF-Connecting-IP"),
+		UserAgent:        r.UserAgent(),
+		TurnstileSiteKey: h.Config.TurnstileSiteKey,
 	})
 }
 

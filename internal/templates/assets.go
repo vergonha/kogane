@@ -32,31 +32,25 @@ func assetTags(manifest map[string]manifestEntry, name string) (assetSet, error)
 		return assetSet{}, fmt.Errorf("asset %q not in manifest", name)
 	}
 
-	var css, chunks []string
+	set := assetSet{Script: assetBase + e.File}
 	seen := map[string]bool{}
 	var walk func(ent manifestEntry)
 	walk = func(ent manifestEntry) {
-		css = append(css, ent.CSS...)
+		for _, c := range ent.CSS {
+			set.CSS = append(set.CSS, assetBase+c)
+		}
 		for _, imp := range ent.Imports {
 			if seen[imp] {
 				continue
 			}
 			seen[imp] = true
 			if c, ok := manifest[imp]; ok {
-				chunks = append(chunks, c.File)
+				set.Preload = append(set.Preload, assetBase+c.File)
 				walk(c)
 			}
 		}
 	}
 	walk(e)
-
-	set := assetSet{Script: assetBase + e.File}
-	for _, c := range css {
-		set.CSS = append(set.CSS, assetBase+c)
-	}
-	for _, c := range chunks {
-		set.Preload = append(set.Preload, assetBase+c)
-	}
 	return set, nil
 }
 
