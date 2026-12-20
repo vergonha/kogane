@@ -35,6 +35,17 @@ type kitsuMeta struct {
 	Artists  []string `json:"artists"`
 }
 
+// Kind is the reading-culture label derived from the original language.
+func (m Manga) Kind() string {
+	switch m.OriginalLanguage {
+	case "ko":
+		return "manhwa"
+	case "zh", "zh-hk", "zh-ro":
+		return "manhua"
+	}
+	return "manga"
+}
+
 func (m Manga) PreviewDescription() string {
 	const limit = 150
 

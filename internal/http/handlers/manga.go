@@ -25,7 +25,7 @@ func (h *Handler) MangaPreview(w http.ResponseWriter, r *http.Request) {
 func (h *Handler) MangaDetails(w http.ResponseWriter, r *http.Request, session database.Session) {
 	manga, ok := h.Library.ByTitle(r.URL.Query().Get("title"))
 	if !ok {
-		http.NotFound(w, r)
+		h.notFound(w)
 		return
 	}
 
@@ -35,7 +35,7 @@ func (h *Handler) MangaDetails(w http.ResponseWriter, r *http.Request, session d
 	)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		log.Printf("read progress for %s: %v", manga.Title, err)
-		http.Error(w, "Internal error", http.StatusInternalServerError)
+		h.errorPage(w, http.StatusInternalServerError, "Internal error")
 		return
 	}
 
