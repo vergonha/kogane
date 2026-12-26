@@ -52,17 +52,26 @@ func New(
 	}, nil
 }
 
+// PresignGetObject signs a GET for key. A non-empty disposition is sent as
+// response-content-disposition, so r2 answers with that Content-Disposition
+// header instead of the one stored on the object.
 func (c *Client) PresignGetObject(
 	ctx context.Context,
 	key string,
+	disposition string,
 	expires time.Duration,
 ) (string, error) {
+	input := &s3.GetObjectInput{
+		Bucket: aws.String(c.bucket),
+		Key:    aws.String(key),
+	}
+	if disposition != "" {
+		input.ResponseContentDisposition = aws.String(disposition)
+	}
+
 	req, err := c.presign.PresignGetObject(
 		ctx,
-		&s3.GetObjectInput{
-			Bucket: aws.String(c.bucket),
-			Key:    aws.String(key),
-		},
+		input,
 		s3.WithPresignExpires(expires),
 	)
 	if err != nil {

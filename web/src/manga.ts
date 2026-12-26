@@ -3,7 +3,7 @@ import { gsap } from 'gsap';
 import { applyFx, fxEnabled, toggleFx, smoothScroll, stopSmooth, pointerFx, scramble, toast } from './lib/fx';
 import { paintFallbacks } from './lib/ascii';
 import { completeProgress, deleteProgress } from './lib/api';
-import { readerHref, sortVolumes, volLabel } from './lib/volumes';
+import { downloadHref, readerHref, sortVolumes, volLabel } from './lib/volumes';
 
 applyFx();
 smoothScroll();
@@ -84,15 +84,25 @@ function drawVolumes() {
     if (st.kind === 'current') { tag.textContent = `▶ page ${st.page}`; tag.className += ' text-neutral-200'; }
     else if (st.kind === 'read') { tag.textContent = '✓ read'; tag.className += ' text-neutral-600'; }
     else tag.textContent = '›';
+    // download link sits next to the row, not inside it: anchors can't nest.
+    const dl = document.createElement('a');
+    dl.href = downloadHref(cfg.title, file); dl.title = `download ${volLabel(file)}`;
+    dl.setAttribute('aria-label', `download ${volLabel(file)}`); dl.textContent = '↓';
+    const row = document.createElement('div');
     if (view === 'list') {
-      a.className = `flex items-center gap-3 px-4 py-2.5 text-sm transition hover:bg-neutral-800/30 hover:text-white ${st.kind === 'current' ? 'bg-neutral-800/30 text-white' : st.kind === 'read' ? 'text-neutral-500' : 'text-neutral-300'}`;
+      a.className = `flex-1 min-w-0 flex items-center gap-3 px-4 py-2.5 text-sm transition hover:bg-neutral-800/30 hover:text-white ${st.kind === 'current' ? 'bg-neutral-800/30 text-white' : st.kind === 'read' ? 'text-neutral-500' : 'text-neutral-300'}`;
       a.append(num, label, tag);
+      dl.className = 'shrink-0 flex items-center px-4 text-sm text-neutral-600 transition hover:bg-neutral-800/30 hover:text-white';
+      row.className = 'flex items-stretch';
     } else {
-      a.className = `flex flex-col gap-1 rounded-lg border p-3 text-sm transition hover:border-neutral-500 hover:text-white ${st.kind === 'current' ? 'border-neutral-500 bg-neutral-800/30 text-white' : 'border-neutral-800 text-neutral-300'} ${st.kind === 'read' ? 'opacity-60' : ''}`;
+      a.className = `h-full flex flex-col gap-1 rounded-lg border p-3 pr-8 text-sm transition hover:border-neutral-500 hover:text-white ${st.kind === 'current' ? 'border-neutral-500 bg-neutral-800/30 text-white' : 'border-neutral-800 text-neutral-300'} ${st.kind === 'read' ? 'opacity-60' : ''}`;
       tag.className = tag.className.replace('ml-auto', '');
       a.append(num, label, tag);
+      dl.className = 'absolute top-1.5 right-1.5 px-2 py-1 text-sm text-neutral-600 transition hover:text-white';
+      row.className = 'relative';
     }
-    return a;
+    row.append(a, dl);
+    return row;
   });
   list.replaceChildren(...els);
   if (fxEnabled()) gsap.from(els.slice(0, 24), { opacity: 0, y: 8, duration: 0.3, stagger: 0.018, clearProps: 'all' });

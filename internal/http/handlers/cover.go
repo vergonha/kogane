@@ -16,7 +16,7 @@ func (h *Handler) Cover(w http.ResponseWriter, r *http.Request, _ database.Sessi
 		return
 	}
 
-	url, err := h.Storage.PresignGetObject(r.Context(), title+"/cover.jpg", time.Hour)
+	url, err := h.Storage.PresignGetObject(r.Context(), title+"/cover.jpg", "", time.Hour)
 	if err != nil {
 		log.Printf("presign cover for %s: %v", title, err)
 		http.Error(w, "Error generating image link", http.StatusInternalServerError)

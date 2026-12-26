@@ -14,3 +14,6 @@ export const sortVolumes = (v: string[]) => [...v].sort(compareVolumes);
 export const volLabel = (f: string) => base(f).replace(/\.pdf$/i, '');
 export const readerHref = (title: string, vol: string) =>
   `/read?title=${encodeURIComponent(title)}&vol=${encodeURIComponent(vol)}`;
+
+export const downloadHref = (title: string, vol: string) =>
+  `/pdf?title=${encodeURIComponent(title)}&vol=${encodeURIComponent(vol)}&download=1`;
